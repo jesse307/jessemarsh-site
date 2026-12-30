@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#9e211b">
+<title>Tokyo Sushi Menu</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%239e211b'/%3E%3Ccircle cx='32' cy='32' r='16' fill='%23fcf7ee'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #fcf7ee;
+  --card: #fffdf8;
+  --ink: #2b211c;
+  --muted: #5c4d43;
+  --red: #9e211b;
+  --red-dark: #7c1713;
+  --line: #e6d9c6;
+  --sticky: 62px;
+  --serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--bg); }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 var(--sans);
+  -webkit-text-size-adjust: 100%;
+}
+button, input { font: inherit; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid #1d4f91; outline-offset: 3px; }
+.wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding-inline: 16px; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+.hero {
+  background: var(--red);
+  color: #fff;
+  border-top: 6px solid #e8c58f;
+  overflow: hidden;
+}
+.hero-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 20px 20px;
+}
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: #ffe9c4;
+}
+h1 {
+  margin: 0;
+  font: 700 clamp(2.7rem, 12vw, 4.8rem)/1.02 var(--serif);
+  letter-spacing: -.035em;
+}
+.hours {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255,255,255,.35);
+  font-size: .92rem;
+  max-width: 43rem;
+  color: #fff;
+}
+.hours strong { display: block; color: #ffe9c4; margin-bottom: 2px; }
+.hero-art { display: none; flex: none; }
+.controls { padding-block: 18px 12px; }
+.search-row { position: relative; }
+.search-row svg {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  width: 20px; height: 20px; color: var(--muted); pointer-events: none;
+}
+#search {
+  width: 100%; min-height: 50px; padding: 10px 14px 10px 44px;
+  border: 1px solid #8e7b6b; border-radius: 12px;
+  background: var(--card); color: var(--ink); font-size: 16px;
+}
+#search::placeholder { color: #65564c; opacity: 1; }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.chip {
+  min-height: 44px; padding: 6px 15px; border-radius: 999px;
+  border: 1px solid #8e7b6b; background: var(--card); color: var(--ink);
+  font-size: .92rem; font-weight: 600;
+}
+.chip[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: #fff; }
+.chip[aria-pressed="true"]::before { content: "✓ "; }
+#status { margin: 10px 0 0; color: var(--muted); font-size: .85rem; }
+.text-button {
+  border: 0; background: transparent; color: var(--red-dark);
+  min-height: 44px; padding: 6px 8px; text-decoration: underline;
+  text-underline-offset: 3px; font-weight: 600;
+}
+.categories {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--bg);
+  border-block: 1px solid var(--line);
+}
+#tabs {
+  display: flex; gap: 6px; overflow-x: auto;
+  padding-block: 8px; scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+#tabs::-webkit-scrollbar { display: none; }
+.tab {
+  flex: none; min-height: 44px; padding: 8px 15px;
+  border: 0; border-radius: 999px; background: transparent;
+  color: var(--ink); font-size: .92rem; font-weight: 600; white-space: nowrap;
+}
+.tab:focus-visible { outline-offset: -3px; }
+.tab[aria-current="true"] { background: var(--red); color: #fff; }
+main { padding-bottom: 24px; }
+.category { padding-top: 28px; scroll-margin-top: calc(var(--sticky) + 2px); }
+.category:focus { outline: none; }
+.category-head { margin-bottom: 12px; }
+h2 {
+  display: flex; align-items: center; gap: 12px;
+  margin: 0; font: 700 1.65rem/1.2 var(--serif);
+  color: var(--red); letter-spacing: -.015em;
+}
+h2::after { content: ""; height: 1px; background: var(--line); flex: 1; }
+.note { margin: 7px 0 0; color: var(--muted); font-size: .92rem; }
+.items { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.item {
+  display: flex; flex-direction: column;
+  padding: 14px; background: var(--card);
+  border: 1px solid var(--line); border-radius: 13px;
+  overflow-wrap: anywhere;
+}
+.item.selected { border-color: var(--red); box-shadow: inset 0 0 0 1px var(--red); }
+.item-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+h3 { margin: 0; font-size: 1rem; line-height: 1.35; font-weight: 650; }
+.num { display: inline-block; margin-right: 7px; color: var(--muted); font-size: .8rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.price { flex: none; font-weight: 750; color: var(--red-dark); font-variant-numeric: tabular-nums; }
+abbr.price { text-decoration: underline dotted; text-underline-offset: 3px; }
+.desc { margin: 5px 0 0; color: var(--muted); font-size: .9rem; line-height: 1.45; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: .75rem; font-weight: 650; line-height: 1.5; }
+.badge-spicy { background: #fbe8dc; color: #8d2a0c; }
+.badge-veg { background: #e5f0dc; color: #245727; }
+.buy { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 10px; }
+.item-top { flex: 0 0 auto; }
+.stepper {
+  display: inline-flex; align-items: center; flex: none;
+  margin-left: auto; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--bg);
+}
+.step {
+  width: 44px; height: 44px; padding: 0; border: 0; border-radius: 9px;
+  background: transparent; color: var(--red); font-size: 1.4rem; line-height: 1;
+}
+.step.plus { background: var(--red); color: #fff; }
+.step:disabled { color: #75675c; cursor: default; background: transparent; }
+.qty { min-width: 26px; text-align: center; font-size: .93rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.empty { text-align: center; padding: 40px 16px; }
+.empty h2::after { display: none; }
+.empty h2 { justify-content: center; }
+.empty p { color: var(--muted); }
+footer { padding-block: 20px calc(124px + env(safe-area-inset-bottom)); }
+footer .wrap { border-top: 1px solid var(--line); padding-top: 20px; }
+footer p { margin: 0; color: var(--muted); font-size: .85rem; text-align: center; }
+.order-dock {
+  position: fixed; inset: auto 0 0; z-index: 30;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, rgba(252,247,238,0), var(--bg) 25%);
+  pointer-events: none;
+}
+#order-button {
+  pointer-events: auto; display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; width: 100%; max-width: 640px; min-height: 64px; margin: 0 auto;
+  padding: 10px 16px; border: 0; border-radius: 14px;
+  background: var(--red); color: #fff; text-align: left;
+  box-shadow: 0 6px 24px rgba(53,25,15,.24);
+}
+.order-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.count {
+  display: grid; place-items: center; flex: none; min-width: 34px; height: 34px;
+  padding: 0 6px; border-radius: 9px; background: #fff4df; color: var(--red-dark);
+  font-weight: 750;
+}
+.order-label { display: block; font-weight: 700; font-size: .98rem; }
+.order-right { text-align: right; min-width: 0; }
+.order-total { display: block; font-weight: 750; font-variant-numeric: tabular-nums; }
+.order-sub { display: block; font-size: .76rem; line-height: 1.3; color: #fff1e8; }
+dialog {
+  width: 100%; max-width: 640px; max-height: 85vh; max-height: 85dvh;
+  margin: auto auto 0; padding: 0; border: 0;
+  border-radius: 20px 20px 0 0; background: var(--bg); color: var(--ink);
+  box-shadow: 0 -10px 50px rgba(0,0,0,.2);
+}
+dialog[open] { display: flex; flex-direction: column; }
+dialog::backdrop { background: rgba(35,22,16,.58); }
+body.locked { overflow: hidden; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 16px 12px; border-bottom: 1px solid var(--line); }
+.sheet-head h2::after { display: none; }
+.close {
+  width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%;
+  background: var(--card); color: var(--ink); font-size: 1.5rem; line-height: 1;
+}
+#order-list { list-style: none; margin: 0; padding: 0 16px; overflow-y: auto; overscroll-behavior: contain; }
+.order-item { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.order-price { margin-top: 3px; font-size: .8rem; color: var(--muted); }
+.order-price .price { font-size: .93rem; }
+.order-item:last-child { border-bottom: 0; }
+.order-category { display: block; color: var(--muted); font-size: .8rem; margin-top: 3px; }
+.order-empty { padding: 24px 16px; text-align: center; color: var(--muted); }
+.sheet-foot { padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--card); }
+.summary { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; font-size: 1.05rem; font-weight: 700; }
+.market-note, .tally-note { margin: 6px 0 0; font-size: .84rem; color: var(--muted); }
+.sheet-actions { display: flex; gap: 10px; margin-top: 14px; }
+.sheet-actions button { flex: 1; min-height: 46px; border-radius: 10px; padding: 8px 12px; font-weight: 650; }
+.secondary { background: var(--card); color: var(--red-dark); border: 1px solid #8e7b6b; }
+.primary { background: var(--red); color: #fff; border: 1px solid var(--red); }
+button:disabled.secondary { color: #75675c; border-color: var(--line); cursor: default; }
+
+@media (hover: hover) {
+  .tab:hover:not([aria-current="true"]) { background: #f0e5d3; }
+  .chip:hover:not([aria-pressed="true"]) { border-color: var(--red); }
+  .step.plus:hover, .primary:hover, #order-button:hover { background: var(--red-dark); }
+}
+@media (min-width: 700px) {
+  .hours strong { display: inline; margin-right: 6px; }
+  .wrap { padding-inline: 28px; }
+  .items { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+  .item { padding: 18px; }
+  .hero-inner { padding-block: 42px 38px; }
+  .hero-art { display: block; width: 190px; height: auto; }
+
+  .controls { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 0 16px; align-items: center; }
+  .filters { margin-top: 0; }
+  #status { grid-column: 1 / -1; }
+  dialog { margin: auto; border-radius: 20px; width: calc(100% - 40px); }
+}
+@media (min-width: 1050px) {
+  .items { grid-template-columns: repeat(3, minmax(0,1fr)); }
+}
+@media (max-width: 359px) {
+  #order-button { padding-inline: 10px; gap: 6px; }
+  .order-left { gap: 6px; }
+  .order-label { white-space: nowrap; }
+  .order-left .count { min-width: 28px; height: 28px; padding: 0 3px; }
+  .order-sub { font-size: .72rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+}
+@media print {
+  .controls, .categories, .order-dock, dialog, .stepper { display: none !important; }
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap hero-inner">
+    <div>
+      <p class="eyebrow">Menu</p>
+      <h1>Tokyo Sushi</h1>
+      <p class="hours"><strong>Lunch Special:</strong> <span id="lunch-hours"></span></p>
+    </div>
+    <svg class="hero-art" viewBox="0 0 200 150" aria-hidden="true" focusable="false">
+      <ellipse cx="100" cy="81" rx="94" ry="59" fill="#f8edda"/>
+      <ellipse cx="100" cy="81" rx="80" ry="46" fill="none" stroke="#dfccb0" stroke-width="2"/>
+      <g transform="rotate(-18 77 67)">
+        <rect x="36" y="48" width="87" height="43" rx="21" fill="#fffdf6"/>
+        <path d="M31 54c8-29 87-34 100-5 5 15-13 23-30 21l-48 7c-21 2-28-8-22-23z" fill="#e98353"/>
+        <path d="M57 36l13 30M78 32l13 29M100 34l12 25" stroke="#ffd7b3" stroke-width="5" stroke-linecap="round"/>
+      </g>
+      <circle cx="132" cy="96" r="28" fill="#35402e"/>
+      <circle cx="132" cy="96" r="22" fill="#fffdf6"/>
+      <circle cx="132" cy="96" r="12" fill="#a6b963"/>
+      <circle cx="128" cy="93" r="6" fill="#e98353"/>
+      <circle cx="65" cy="105" r="23" fill="#35402e"/>
+      <circle cx="65" cy="105" r="18" fill="#fffdf6"/>
+      <circle cx="65" cy="105" r="9" fill="#a6b963"/>
+    </svg>
+  </div>
+</header>
+
+<div class="wrap controls" role="search" aria-label="Search and filter menu">
+  <div class="search-row">
+    <label class="sr-only" for="search">Search the menu by dish, ingredient, or item number</label>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <input id="search" type="search" placeholder="Search dishes, ingredients, or #" autocomplete="off" enterkeyhint="search">
+  </div>
+  <div class="filters" role="group" aria-label="Filter menu">
+    <button class="chip" type="button" id="spicy" aria-pressed="false"><span aria-hidden="true">🌶</span> Spicy</button>
+    <button class="chip" type="button" id="veg" aria-pressed="false"><span aria-hidden="true">🌱</span> Vegetarian</button>
+    <button class="text-button" type="button" id="reset" hidden>Reset filters</button>
+  </div>
+  <p id="status" role="status" aria-live="polite"></p>
+</div>
+
+<nav class="categories" id="categories" aria-label="Menu categories">
+  <div class="wrap" id="tabs"></div>
+</nav>
+
+<main id="menu" class="wrap">
+  <div id="sections"></div>
+  <div id="empty" class="empty" hidden>
+    <h2>No matching items</h2>
+    <p>Try another search or turn off a filter.</p>
+    <button type="button" class="chip" id="empty-reset">Show full menu</button>
+  </div>
+  <noscript><p>Enable JavaScript to view the menu.</p></noscript>
+</main>
+
+<footer>
+  <div class="wrap"><p>Prices from the in-store menu and may change. Not affiliated with or operated by the restaurant.</p></div>
+</footer>
+
+<div class="order-dock">
+  <button type="button" id="order-button" aria-haspopup="dialog" aria-controls="order-sheet">
+    <span class="order-left">
+      <span class="count" id="order-count" aria-hidden="true">0</span>
+      <span><span class="order-label">View order</span><span class="order-sub" id="count-label">0 items</span></span>
+    </span>
+    <span class="order-right">
+      <span class="order-total" id="bar-total">$0.00</span>
+      <span class="order-sub" id="bar-note">Subtotal before tax</span>
+    </span>
+  </button>
+</div>
+
+<dialog id="order-sheet" aria-labelledby="order-title">
+  <div class="sheet-head">
+    <h2 id="order-title">Your order</h2>
+    <button type="button" class="close" id="close-order" aria-label="Close order">×</button>
+  </div>
+  <ul id="order-list"></ul>
+  <p class="order-empty" id="order-empty">Your order is empty. Use + to add items from the menu.</p>
+  <div class="sheet-foot">
+    <div class="summary"><span>Subtotal before tax</span><span id="sheet-total">$0.00</span></div>
+    <p class="market-note" id="sheet-market" hidden>+ market-price items. MK means market price; these items are not included in the subtotal.</p>
+    <p class="tally-note">This is a personal tally. It does not send an order to the restaurant.</p>
+    <div class="sheet-actions">
+      <button type="button" class="secondary" id="clear-order">Clear</button>
+      <button type="button" class="primary" id="done-order">Back to menu</button>
+    </div>
+  </div>
+</dialog>
+<p class="sr-only" id="order-announcement" role="status" aria-live="polite"></p>
+
+<script>
+"use strict";
+const MENU = [{"category":"Lunch Special","note":"Tue–Fri 11:00 AM – 2:30 PM (Miso Soup Included)","items":[{"num":"01","name":"4 pcs Sushi with California Roll","price":"8.50","desc":"Tuna, Salmon, Yellowtail & White Fish","spicy":false,"veg":false},{"num":"02","name":"2 pcs Tuna, 2 pcs Salmon Sushi with California Roll","price":"8.50","desc":"","spicy":false,"veg":false},{"num":"03","name":"4 pcs Tuna Sushi with California Roll","price":"8.50","desc":"","spicy":false,"veg":false},{"num":"04","name":"6 pcs Tuna Sushi with California Roll","price":"11.50","desc":"","spicy":false,"veg":false},{"num":"05","name":"4 pcs Salmon Sushi with California Roll","price":"8.50","desc":"","spicy":false,"veg":false},{"num":"06","name":"6 pcs Salmon Sushi with California Roll","price":"11.50","desc":"","spicy":false,"veg":false},{"num":"07","name":"3 pcs Tuna, 3 pcs Salmon Sushi with California Roll","price":"11.50","desc":"","spicy":false,"veg":false},{"num":"08","name":"2 pcs Tuna, 2 pcs Salmon, 2 pcs White Fish Sushi with California Roll","price":"11.50","desc":"","spicy":false,"veg":false},{"num":"09","name":"1 Salmon with Avocado Roll & 1 Tuna with Avocado Roll","price":"9.95","desc":"","spicy":false,"veg":false},{"num":"10","name":"1 Boston Roll & 1 Shrimp Tempura Roll","price":"10.50","desc":"","spicy":false,"veg":false},{"num":"11","name":"Sashimi Lunch","price":"11.95","desc":"12 pcs Assorted Sashimi","spicy":false,"veg":false},{"num":"12","name":"Sushi and Sashimi with California Roll","price":"13.50","desc":"4 pcs Sushi & 6 pcs Sashimi","spicy":false,"veg":false},{"num":"13","name":"1 Spicy Tuna & 1 Spicy Salmon Roll","price":"9.95","desc":"","spicy":true,"veg":false},{"num":"14","name":"1 Alaska Roll & 1 Salmon Skin Tempura Roll","price":"9.95","desc":"","spicy":false,"veg":false},{"num":"15","name":"2 California Roll","price":"7.95","desc":"","spicy":false,"veg":false},{"num":"16","name":"1 Tuna Roll & 1 Salmon Roll","price":"8.50","desc":"","spicy":false,"veg":false},{"num":"17","name":"1 California Roll & 1 Sweet Potato Tempura Roll","price":"8.50","desc":"","spicy":false,"veg":false},{"num":"18","name":"1 Cucumber Roll & 1 Avocado Roll","price":"6.95","desc":"","spicy":false,"veg":true},{"num":"19","name":"1 Crunch Roll & 1 Philadelphia Roll","price":"9.95","desc":"","spicy":false,"veg":false},{"num":"20","name":"Chirashi","price":"12.95","desc":"Assorted Sashimi on Sushi Rice","spicy":false,"veg":false},{"num":"21","name":"Big Bowl Sashimi Salad","price":"13.95","desc":"Sashimi with Vegetables Rice and Special Sauce","spicy":false,"veg":false}]},{"category":"Appetizers","note":"","items":[{"num":"22","name":"Ganisu","price":"5.95","desc":"Crab Meat & Various Vegetables Covered with Vinegar Sauce","spicy":false,"veg":false},{"num":"23","name":"Takosu","price":"6.95","desc":"Octopus & Various Vegetables Covered with Vinegar Sauce","spicy":false,"veg":false},{"num":"24","name":"Ebi Su","price":"6.95","desc":"Shrimp & Various Vegetables Covered with Vinegar Sauce","spicy":false,"veg":false},{"num":"25","name":"Snomono","price":"6.95","desc":"Assorted Seafood & Various Vegetables Covered with Vinegar Sauce","spicy":false,"veg":false},{"num":"26","name":"Edamame","price":"3.95","desc":"Japanese Soybeans","spicy":false,"veg":true},{"num":"27","name":"Shumai","price":"4.95","desc":"Shrimp Dumpling","spicy":false,"veg":false},{"num":"28","name":"Kyoja","price":"4.95","desc":"Deep Fried Dumpling","spicy":false,"veg":false},{"num":"29","name":"Kakiage","price":"6.50","desc":"Deep Fried Mixed Vegetables with Tempura Sauce","spicy":false,"veg":true},{"num":"30","name":"Tuna Tataki","price":"7.95","desc":"Seared Tuna with Vinegar Sauce","spicy":false,"veg":false},{"num":"31","name":"Tuna Salsa","price":"9.95","desc":"Spicy Tuna with Crunch","spicy":true,"veg":false},{"num":"32","name":"Salmon Salsa","price":"9.95","desc":"Spicy Salmon with Crunch","spicy":true,"veg":false},{"num":"33","name":"Usuzu Kuri","price":"7.95","desc":"Thinly Sliced White Fish with Ponzu Sauce","spicy":false,"veg":false},{"num":"34","name":"Miso Soup","price":"1.95","desc":"Tofu & Seaweed","spicy":false,"veg":false}]},{"category":"Salad","note":"","items":[{"num":"35","name":"Seaweed Salad","price":"4.50","desc":"","spicy":false,"veg":true},{"num":"36","name":"Avocado Salad","price":"4.50","desc":"","spicy":false,"veg":true},{"num":"37","name":"Green Salad with Ginger Sauce Dressing","price":"3.50","desc":"","spicy":false,"veg":true},{"num":"38","name":"Japanese Calamari Salad","price":"6.95","desc":"","spicy":false,"veg":false},{"num":"39","name":"Gani Salad","price":"4.95","desc":"Crab Meat, Cucumber, Masago & Mayo","spicy":false,"veg":false},{"num":"40","name":"Tokyo Special Salad","price":"6.95","desc":"Sashimi & Vegetables Mixed with Spicy Sauce and a Bit of Sesame Oil","spicy":true,"veg":false}]},{"category":"Chef's Special Rolls","note":"","items":[{"num":"","name":"Friendship Roll","price":"12.95","desc":"Crab Meat, Shrimp, Cucumber & Avocado Roll Topped with Spicy Lobster","spicy":true,"veg":false},{"num":"","name":"Volcano Roll","price":"12.95","desc":"Shrimp Tempura Roll, Cucumber & Avocado Topped with Baked Spicy Salmon with Special Sauce","spicy":true,"veg":false},{"num":"","name":"Fire Cracker Roll","price":"11.95","desc":"Crab, Cucumber, Avocado Roll Topped with Spicy Crab, Masago & Crunch","spicy":true,"veg":false},{"num":"","name":"Dynamite Roll","price":"11.95","desc":"Spicy Crab Meat Roll Topped with Spicy Tuna & Scallions","spicy":true,"veg":false},{"num":"","name":"Sea Tiger Roll","price":"11.95","desc":"Crab, Avocado, Masago, Asparagus Roll Topped with Shrimp","spicy":false,"veg":false},{"num":"","name":"Fuji Yama Roll","price":"12.95","desc":"Shrimp Tempura Roll Topped with Spicy Tuna","spicy":true,"veg":false},{"num":"","name":"Go Go Maki Roll","price":"9.95","desc":"Shrimp Tempura, Avocado & Cucumber Roll Topped with Mango, Mango Sauce & Teriyaki Sauce","spicy":false,"veg":false},{"num":"","name":"Sparta Roll","price":"12.95","desc":"Spicy Tuna, Spicy Salmon, Spicy Yellowtail & Cucumber","spicy":true,"veg":false},{"num":"","name":"Tokyo Roll","price":"13.95","desc":"Spicy Yellowtail, Avocado & Cucumber Roll Topped with Spicy Scallop","spicy":true,"veg":false},{"num":"","name":"Jackpot Roll","price":"12.95","desc":"Crab, Avocado Roll, Baked Spicy Salmon, Spicy Mayo and Crunch Sprinkled on Top","spicy":true,"veg":false},{"num":"","name":"Sussex Roll","price":"9.95","desc":"California Roll Topped with Seared Tuna & Scallions","spicy":false,"veg":false},{"num":"","name":"Lake Mohawk Roll","price":"12.95","desc":"Spicy Tuna Roll with Eel on Top","spicy":true,"veg":false},{"num":"","name":"Mountain Lake Roll","price":"7.95","desc":"Spicy Yellowtail Roll, Cucumber & Wasabi Mayo Wrapped with Soy Sheet & Spicy Sauce on Top","spicy":true,"veg":false},{"num":"","name":"Fashions Roll","price":"13.95","desc":"California Roll Topped with Tuna & Colored Roe","spicy":false,"veg":false},{"num":"","name":"Tropicana Roll","price":"12.95","desc":"Spicy Tuna, Spicy Salmon & Crunch Roll Topped with Seared Albacore & Scallions","spicy":true,"veg":false},{"num":"","name":"Young's Roll","price":"12.95","desc":"Spicy Yellowtail Roll, Crunch Wrapped with Soy Sheet Topped with White Tuna, Wasabi Mayo & Spicy Mayo","spicy":true,"veg":false},{"num":"","name":"Rose Roll","price":"9.95","desc":"Salmon, Tuna, White Tuna, Orange & Crab Meat Wrapped with Soy Sheet","spicy":false,"veg":false},{"num":"","name":"Sumo Roll","price":"9.95","desc":"Shrimp Tempura, Shrimp, Avocado & Cucumber Roll Topped with Crab Meat, Masago & Spicy Sauce","spicy":true,"veg":false},{"num":"","name":"Newton Roll","price":"8.95","desc":"Shrimp Tempura, Tuna, Crab Meat Tempura, Mango & Cucumber Roll Topped with Crunch","spicy":false,"veg":false},{"num":"","name":"Sunset Roll","price":"7.95","desc":"Spicy Tuna, Spicy Salmon, Mango & Avocado Wrapped with Soy Sheet","spicy":true,"veg":false},{"num":"","name":"Sakura Roll","price":"12.95","desc":"Shrimp Tempura, Avocado & Cucumber Roll Topped with Spicy Crab Meat, Masago & Crunch","spicy":true,"veg":false},{"num":"","name":"Hurricane Roll","price":"14.95","desc":"(Very Spicy) Spicy Tuna, Spicy Salmon, Spicy Yellowtail & Avocado Roll Topped with Baked Spicy White Tuna, Scallion & Spicy Sauce","spicy":true,"veg":false},{"num":"","name":"Love Love Roll","price":"12.95","desc":"Shrimp Tempura, Mango & Avocado Roll Topped with Spicy Tuna, Spicy Mayo and Teriyaki Sauce","spicy":true,"veg":false},{"num":"","name":"Wild Sea Roll","price":"12.95","desc":"Tuna, Salmon, Avocado, Cucumber Roll Topped with Spicy Yellowtail, Jalapeno and Spicy Sauce","spicy":true,"veg":false},{"num":"","name":"Royal King Roll","price":"12.95","desc":"Spicy Tuna and Avocado Roll Topped with Salmon, Tuna, Red Snapper and Spicy Mayo, Spicy Sauce","spicy":true,"veg":false},{"num":"","name":"Phoenix Roll","price":"12.95","desc":"Eel and Avocado Roll Topped with Spicy Tuna, Jalapeno, Spicy Mayo and Eel Sauce","spicy":true,"veg":false}]},{"category":"Regular Rolls or Hand Rolls","note":"","items":[{"num":"41","name":"California Roll","price":"4.50","desc":"Cucumber, Avocado & Crab Meat / or Hand Roll","spicy":false,"veg":false},{"num":"42","name":"Tuna Roll","price":"4.75","desc":"","spicy":false,"veg":false},{"num":"43","name":"Salmon Roll","price":"4.75","desc":"","spicy":false,"veg":false},{"num":"44","name":"Yellowtail Roll","price":"4.95","desc":"","spicy":false,"veg":false},{"num":"45","name":"White Tuna Roll","price":"4.75","desc":"","spicy":false,"veg":false},{"num":"46","name":"Boston Roll","price":"5.50","desc":"Shrimp, Masago, Avocado & Cucumber / or Hand Roll","spicy":false,"veg":false},{"num":"47","name":"Alaska Roll","price":"5.50","desc":"Salmon, Masago, Avocado & Cucumber / or Hand Roll","spicy":false,"veg":false},{"num":"48","name":"New York Roll","price":"5.50","desc":"Salmon & Apple / or Hand Roll","spicy":false,"veg":false},{"num":"49","name":"Philadelphia Roll","price":"5.50","desc":"Cream Cheese, Salmon, Cucumber & Avocado / or Hand Roll","spicy":false,"veg":false},{"num":"50","name":"Rainbow Roll","price":"9.50","desc":"California Roll Topped with Salmon, Tuna & Avocado","spicy":false,"veg":false},{"num":"51","name":"Flower Roll","price":"6.95","desc":"Salmon, Cucumber, Avocado & Asparagus in Soy Sheet / or Hand Roll","spicy":false,"veg":false},{"num":"52","name":"Futo Roll","price":"6.95","desc":"Avocado, Cucumber, Crab Meat, Asparagus, Yellow Radish & Egg","spicy":false,"veg":false},{"num":"53","name":"Rockway Roll","price":"5.50","desc":"Crab Meat, Asparagus, Avocado, Cucumber & Spicy Sauce / or Hand Roll","spicy":true,"veg":false},{"num":"54","name":"T.S. Dragon","price":"9.95","desc":"Eel Roll Topped with Avocado","spicy":false,"veg":false}]},{"category":"Cooked or Fried Rolls","note":"","items":[{"num":"55-A","name":"Shrimp Tempura Roll","price":"5.95","desc":"Avocado, Cucumber, Shrimp Tempura with Special Sauce","spicy":false,"veg":false},{"num":"55-B","name":"Sweet Potato Tempura Roll","price":"4.95","desc":"Sweet Potato, Cucumber with Special Sauce","spicy":false,"veg":true},{"num":"56","name":"Chicken Tempura Roll","price":"5.50","desc":"Cucumber, Deep Fried Chicken with Special Sauce","spicy":false,"veg":false},{"num":"57","name":"Salmon Skin Tempura Roll","price":"5.50","desc":"Cucumber, Deep Fried Salmon Skin with Special Sauce","spicy":false,"veg":false},{"num":"58","name":"Crunch Roll","price":"5.50","desc":"Deep Fried Red Snapper with Avocado & Cucumber","spicy":false,"veg":false},{"num":"59","name":"Spider Roll","price":"9.50","desc":"Deep Fried Soft Shell Crab with Special Sauce","spicy":false,"veg":false},{"num":"60","name":"Eel Roll","price":"5.95","desc":"Eel, Cucumber, Avocado with Special Sauce","spicy":false,"veg":false},{"num":"61","name":"Smoked Salmon Roll","price":"5.50","desc":"Smoked Salmon, Cucumber & Avocado","spicy":false,"veg":false},{"num":"62","name":"Crab Meat Roll","price":"3.95","desc":"","spicy":false,"veg":false},{"num":"63","name":"Lobster Roll","price":"6.50","desc":"","spicy":false,"veg":false},{"num":"64","name":"Rock'N Roll","price":"9.95","desc":"Baked California Roll with Salmon on Top and Special Sauce","spicy":false,"veg":false},{"num":"65","name":"Kakiage Roll","price":"6.95","desc":"Deep Fried Mixed Vegetable in a Roll with Special Sauce","spicy":false,"veg":true},{"num":"66","name":"Densing Roll","price":"11.95","desc":"Crunch Roll Topped with Avocado Eel & Special Sauce","spicy":false,"veg":false},{"num":"67","name":"Shrimp Roll","price":"4.95","desc":"","spicy":false,"veg":false},{"num":"68","name":"Calamari Roll","price":"6.95","desc":"Octopus Salad & Cucumber","spicy":false,"veg":false},{"num":"69","name":"Dragon Roll","price":"8.95","desc":"Eel Roll Topped with Avocado","spicy":false,"veg":false}]},{"category":"Spicy Rolls","note":"","items":[{"num":"70","name":"Spicy Tuna Roll","price":"5.50","desc":"Avocado, Cucumber & Spicy Tuna or Hand Roll","spicy":true,"veg":false},{"num":"71","name":"Spicy Salmon Roll","price":"5.50","desc":"Avocado, Cucumber & Spicy Salmon or Hand Roll","spicy":true,"veg":false},{"num":"72","name":"Spicy Yellowtail Roll","price":"5.75","desc":"Avocado, Cucumber & Spicy Yellowtail or Hand Roll","spicy":true,"veg":false},{"num":"73","name":"Spicy Lobster Roll","price":"6.95","desc":"Avocado, Cucumber & Spicy Lobster or Hand Roll","spicy":true,"veg":false},{"num":"74","name":"Spicy Scallop Roll","price":"6.95","desc":"Avocado, Cucumber & Spicy Scallop or Hand Roll","spicy":true,"veg":false},{"num":"75","name":"Spicy Shrimp Roll","price":"5.50","desc":"Avocado, Cucumber & Spicy Shrimp or Hand Roll","spicy":true,"veg":false},{"num":"76","name":"Spicy Crab Meat Roll","price":"4.95","desc":"Cucumber & Spicy Crab Meat or Hand Roll","spicy":true,"veg":false},{"num":"77","name":"Red Dragon Roll","price":"9.95","desc":"Spicy Tuna Roll Topped with Tuna","spicy":true,"veg":false},{"num":"78","name":"Pink Dragon Roll","price":"9.95","desc":"Spicy Salmon Roll Topped with Salmon","spicy":true,"veg":false}]},{"category":"Roll without Rice","note":"","items":[{"num":"79","name":"C. Naruto","price":"7.95","desc":"Salmon, Tuna, Crab Meat & Asparagus Wrap with Cucumber & Ponzu Sauce","spicy":false,"veg":false},{"num":"80","name":"S. Naruto","price":"7.95","desc":"Salmon & Spicy Crab Meat Wrap with Cucumber","spicy":true,"veg":false},{"num":"81","name":"C.E. Roll","price":"6.95","desc":"Eel Avocado & Crab Meat Wrap with Cucumber","spicy":false,"veg":false},{"num":"82","name":"C.T. Roll","price":"5.95","desc":"Spicy Tuna, Avocado & Crab Meat Wrap with Cucumber","spicy":true,"veg":false},{"num":"83","name":"C.S. Roll","price":"5.95","desc":"Spicy Salmon, Avocado & Crab Meat Wrap with Cucumber","spicy":true,"veg":false}]},{"category":"Vegetable Rolls","note":"","items":[{"num":"84","name":"Cucumber Roll","price":"3.50","desc":"","spicy":false,"veg":true},{"num":"85","name":"Avocado Roll","price":"3.95","desc":"","spicy":false,"veg":true},{"num":"86","name":"Oshing Ko Roll","price":"3.25","desc":"","spicy":false,"veg":true},{"num":"87","name":"Asparagus Roll","price":"4.25","desc":"","spicy":false,"veg":true},{"num":"88","name":"Gobo","price":"3.95","desc":"Wild Root","spicy":false,"veg":true},{"num":"89","name":"AAC Roll","price":"4.75","desc":"Asparagus, Avocado, Cucumber","spicy":false,"veg":true},{"num":"90","name":"Seaweed Salad Roll","price":"4.50","desc":"","spicy":false,"veg":true},{"num":"91","name":"Green Roll","price":"5.95","desc":"Cucumber, Avocado, Asparagus, Oshing Ko, Carrot","spicy":false,"veg":true},{"num":"92","name":"Carrot & Cucumber Roll","price":"3.95","desc":"","spicy":false,"veg":true}]},{"category":"Sushi Combination","note":"","items":[{"num":"93","name":"Regular","price":"14.95","desc":"7 pcs Sushi & (California Roll or Tuna Roll)","spicy":false,"veg":false},{"num":"94","name":"Deluxe","price":"17.95","desc":"9 pcs Sushi & (California Roll or Tuna Roll)","spicy":false,"veg":false},{"num":"95","name":"Special","price":"22.95","desc":"12 pcs Sushi & (California Roll or Tuna Roll)","spicy":false,"veg":false},{"num":"96","name":"Sushi for Two","price":"43.95","desc":"20 pcs Sushi, Dragon Roll & (California Roll or Tuna Roll)","spicy":false,"veg":false}]},{"category":"Sashimi Combination","note":"","items":[{"num":"97","name":"Regular","price":"24.95","desc":"20 pcs Sashimi & C.T. Roll","spicy":false,"veg":false},{"num":"98","name":"Deluxe","price":"34.95","desc":"32 pcs Sashimi & C.T. Roll","spicy":false,"veg":false},{"num":"99","name":"Special","price":"59.95","desc":"56 pcs Sashimi & C.T. Roll","spicy":false,"veg":false},{"num":"100","name":"Sashimi for Two","price":"72.95","desc":"70 pcs Sashimi, C.S. Roll & C.T. Roll","spicy":false,"veg":false}]},{"category":"Sushi & Sashimi Combination","note":"","items":[{"num":"101","name":"6 pcs Sushi with 12 pcs Sashimi","price":"24.95","desc":"1 California Roll","spicy":false,"veg":false},{"num":"102","name":"8 pcs Sushi with 20 pcs Sashimi","price":"36.95","desc":"1 California Roll & C.T. Roll","spicy":false,"veg":false},{"num":"103","name":"10 pcs Sushi with 28 pcs Sashimi","price":"47.95","desc":"1 California Roll C.T. Roll","spicy":false,"veg":false},{"num":"104","name":"12 pcs Sushi with 35 pcs Sashimi","price":"61.95","desc":"1 California Roll, C.T. Roll & Dragon Roll","spicy":false,"veg":false}]},{"category":"Japanese Dishes","note":"","items":[{"num":"105","name":"Chirashi","price":"15.95","desc":"Assorted Sashimi on Sushi Rice","spicy":false,"veg":false},{"num":"106","name":"Tekkadon (Tuna)","price":"15.95","desc":"Assorted Tuna Sashimi on Sushi Rice","spicy":false,"veg":false},{"num":"107","name":"Unagidon (Eel)","price":"15.95","desc":"Eel Sashimi on Sushi Rice","spicy":false,"veg":false},{"num":"108","name":"Big Bowl Sashimi Salad","price":"15.95","desc":"Sashimi, Vegetable, Rice & Special Spicy Sauce","spicy":true,"veg":false}]},{"category":"Udon","note":"","items":[{"num":"","name":"Vegetable Udon","price":"10.95","desc":"","spicy":false,"veg":true},{"num":"","name":"Shrimp Tempura Udon","price":"12.95","desc":"","spicy":false,"veg":false}]},{"category":"Party Platters","note":"","items":[{"num":"109","name":"California Roll","price":"62.95","desc":"15 Rolls","spicy":false,"veg":false},{"num":"110","name":"Combination Roll","price":"79.95","desc":"14 Rolls (3 California Rolls, 3 AAC Rolls, 2 Shrimp Tempura Rolls, 2 Rainbow Rolls, 2 Dragon Rolls, 2 Spicy Tuna Rolls)","spicy":false,"veg":false},{"num":"111","name":"Combination Roll & Sushi","price":"79.95","desc":"15 pcs Sushi, Jackpot, Dragon, Rainbow, Spicy Tuna, Spicy Salmon, C.S. Kakiage Rolls","spicy":false,"veg":false},{"num":"112","name":"Tokyo Sushi Special","price":"99.95","desc":"20 pcs Sushi, Jackpot, Sakura, Dragon, Rainbow, Dynamite, C.S. Spicy Tuna & Shrimp Tempura Rolls","spicy":false,"veg":false},{"num":"113","name":"Love Boat","price":"MK","desc":"","spicy":false,"veg":false}]},{"category":"Sushi A La Carte","note":"Brown Rice is Available Upon Request $0.25 Extra","items":[{"num":"","name":"Tuna (Maguro)","price":"2.25","desc":"","spicy":false,"veg":false},{"num":"","name":"Yellowtail (Hamachi)","price":"2.50","desc":"","spicy":false,"veg":false},{"num":"","name":"Salmon (Sake)","price":"2.25","desc":"","spicy":false,"veg":false},{"num":"","name":"White Tuna (Shiro Maguro)","price":"2.25","desc":"","spicy":false,"veg":false},{"num":"","name":"Red Snapper (Izumidai)","price":"2.25","desc":"","spicy":false,"veg":false},{"num":"","name":"Eel (Unagi)","price":"2.50","desc":"","spicy":false,"veg":false},{"num":"","name":"Mackerel (Saba)","price":"2.25","desc":"","spicy":false,"veg":false},{"num":"","name":"Red Clam (Hokkigai)","price":"2.25","desc":"","spicy":false,"veg":false},{"num":"","name":"Octopus (Tako)","price":"2.25","desc":"","spicy":false,"veg":false},{"num":"","name":"Squid (Ika)","price":"2.25","desc":"","spicy":false,"veg":false},{"num":"","name":"Shrimp (Ebi)","price":"2.25","desc":"","spicy":false,"veg":false},{"num":"","name":"Egg (Tamago)","price":"2.00","desc":"","spicy":false,"veg":false},{"num":"","name":"Crab Meat (Kani)","price":"1.75","desc":"","spicy":false,"veg":false},{"num":"","name":"Salmon Roe (Ikura)","price":"3.95","desc":"","spicy":false,"veg":false},{"num":"","name":"Smelt Roe (Msago)","price":"2.50","desc":"","spicy":false,"veg":false},{"num":"","name":"Flying Fish Roe (Tobiko)","price":"3.00","desc":"","spicy":false,"veg":false},{"num":"","name":"Sea Urchin (Uni)","price":"MK","desc":"","spicy":false,"veg":false},{"num":"","name":"Scallops","price":"3.50","desc":"","spicy":false,"veg":false},{"num":"","name":"Albacore","price":"2.50","desc":"","spicy":false,"veg":false},{"num":"","name":"Spicy Tuna","price":"2.50","desc":"","spicy":true,"veg":false},{"num":"","name":"Spicy Salmon","price":"2.50","desc":"","spicy":true,"veg":false},{"num":"","name":"Spicy Yellowtail","price":"2.75","desc":"","spicy":true,"veg":false},{"num":"","name":"Sweet Shrimp (Amaebi)","price":"2.95","desc":"","spicy":false,"veg":false}]},{"category":"Additional","note":"","items":[{"num":"","name":"Brown Rice Per Roll","price":"1.00","desc":"","spicy":false,"veg":false},{"num":"","name":"Soy Sheet Per Roll","price":"1.00","desc":"","spicy":false,"veg":false},{"num":"","name":"Sushi Rice","price":"3.00","desc":"","spicy":false,"veg":false},{"num":"","name":"Any Sauce","price":"1.00","desc":"","spicy":false,"veg":false}]},{"category":"Dessert","note":"","items":[{"num":"","name":"Green Tea Mochi Ice Cream","price":"2.00","desc":"","spicy":false,"veg":false},{"num":"","name":"Vanilla Mochi Ice Cream","price":"2.00","desc":"","spicy":false,"veg":false},{"num":"","name":"Strawberry Mochi Ice Cream","price":"2.00","desc":"","spicy":false,"veg":false}]}];
+
+const ROLLS_FOR_DAVE = ["49", "18", "84", "85", "86", "87", "88", "89", "90", "91", "92", "55-B", "56", "65"];
+const STORAGE_KEY = "tokyo-sushi-order-v1";
+const $ = id => document.getElementById(id);
+const items = new Map();
+const numbered = new Map();
+const views = new Map();
+
+for (const category of MENU) {
+  for (const item of category.items) {
+    const key = item.num ? "n:" + item.num : "c:" + category.category + "|" + item.name;
+    const entry = { ...item, key, category: category.category };
+    items.set(key, entry);
+    if (item.num) numbered.set(item.num, entry);
+  }
+}
+
+const SECTIONS = [
+  {
+    category: "Rolls for Dave",
+    note: "Dave's picks: no-seafood rolls, plus the Philly roll.",
+    entries: ROLLS_FOR_DAVE.map(num => numbered.get(num))
+  },
+  ...MENU.map(category => ({
+    category: category.category,
+    note: category.note,
+    entries: [...items.values()].filter(item => item.category === category.category)
+  }))
+];
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+const money = cents => "$" + (cents / 100).toFixed(2);
+const cents = item => item.price === "MK" ? 0 : Math.round(Number(item.price) * 100);
+const itemLabel = item => (item.num ? item.num + ". " : "") + item.name;
+const normalize = value => value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’‘]/g, "'");
+
+function priceNode(item) {
+  if (item.price !== "MK") return el("span", "price", money(cents(item)));
+  const price = el("abbr", "price", "MK");
+  price.title = "Market price";
+  price.setAttribute("aria-label", "MK, market price");
+  return price;
+}
+
+let order = {};
+function readOrder() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    if (!saved || typeof saved !== "object" || Array.isArray(saved)) return {};
+    return Object.fromEntries(Object.entries(saved).filter(([key, qty]) =>
+      items.has(key) && Number.isInteger(qty) && qty > 0 && qty <= 99
+    ));
+  } catch {
+    return {};
+  }
+}
+order = readOrder();
+const quantity = key => order[key] || 0;
+
+function saveOrder() {
+  try {
+    if (Object.keys(order).length) localStorage.setItem(STORAGE_KEY, JSON.stringify(order));
+    else localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // The tally still works for this visit if browser storage is unavailable.
+  }
+}
+
+function makeStepper(item) {
+  const group = el("div", "stepper");
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", "Quantity for " + item.name + ", " + item.category);
+  const minus = el("button", "step minus", "−");
+  const count = el("span", "qty", "0");
+  const plus = el("button", "step plus", "+");
+  minus.type = plus.type = "button";
+  minus.setAttribute("aria-label", "Remove one " + item.name + " (" + item.category + ")");
+  plus.setAttribute("aria-label", "Add one " + item.name + " (" + item.category + ")");
+  minus.dataset.action = "minus";
+  plus.dataset.action = "plus";
+  minus.addEventListener("click", () => changeQuantity(item.key, -1, minus));
+  plus.addEventListener("click", () => changeQuantity(item.key, 1, plus));
+  group.append(minus, count, plus);
+  updateStepper(group, item.key);
+  return group;
+}
+
+function updateStepper(group, key) {
+  const qty = quantity(key);
+  group.querySelector(".qty").textContent = String(qty);
+  group.querySelector(".minus").disabled = qty === 0;
+  group.querySelector(".plus").disabled = qty >= 99;
+}
+
+const sections = [];
+$("lunch-hours").textContent = MENU.find(c => c.category === "Lunch Special").note;
+
+SECTIONS.forEach((data, index) => {
+  const id = "category-" + index;
+  const section = el("section", "category");
+  section.id = id;
+  section.setAttribute("aria-labelledby", id + "-title");
+  const head = el("div", "category-head");
+  const title = el("h2", "", data.category);
+  title.id = id + "-title";
+  head.append(title);
+  if (data.note) head.append(el("p", "note", data.note));
+  const list = el("ul", "items");
+  section.append(head, list);
+
+  const tab = el("button", "tab", data.category);
+  tab.type = "button";
+  tab.setAttribute("aria-controls", id);
+  tab.addEventListener("click", () => scrollToSection(index));
+  $("tabs").append(tab);
+
+  const rows = data.entries.map(item => {
+    const li = el("li", "item");
+    li.dataset.key = item.key;
+    const top = el("div", "item-top");
+    const name = el("h3");
+    if (item.num) name.append(el("span", "num", item.num));
+    name.append(document.createTextNode(item.name));
+    top.append(name);
+    if (item.desc) top.append(el("p", "desc", item.desc));
+    if (item.spicy || item.veg) {
+      const badges = el("div", "badges");
+      for (const [flag, cls, emoji, label] of [
+        [item.spicy, "badge-spicy", "🌶", "Spicy"],
+        [item.veg, "badge-veg", "🌱", "Vegetarian"]
+      ]) {
+        if (!flag) continue;
+        const badge = el("span", "badge " + cls);
+        const icon = el("span", "", emoji);
+        icon.setAttribute("aria-hidden", "true");
+        badge.append(icon, document.createTextNode(label));
+        badges.append(badge);
+      }
+      top.append(badges);
+    }
+    const buy = el("div", "buy");
+    const stepper = makeStepper(item);
+    buy.append(priceNode(item), stepper);
+    li.append(top, buy);
+    list.append(li);
+    if (!views.has(item.key)) views.set(item.key, []);
+    views.get(item.key).push({ li, stepper });
+    return { item, li };
+  });
+
+  $("sections").append(section);
+  sections.push({ section, tab, rows });
+});
+
+const search = $("search");
+const filters = { spicy: false, veg: false };
+
+function matches(item, query) {
+  if (filters.spicy && !item.spicy) return false;
+  if (filters.veg && !item.veg) return false;
+  if (!query) return true;
+  const text = normalize(item.name + " " + item.desc + " " + item.num);
+  const terms = query.split(/\s+/).filter(Boolean);
+  return terms.every(term => {
+    const clean = term.replace(/^#/, "");
+    if (!clean) return true;
+    if (text.includes(clean)) return true;
+    if (/^\d+$/.test(clean) && /^\d+$/.test(item.num) && Number(clean) === Number(item.num)) return true;
+    // Accept numbers typed without a separator, such as 55b.
+    if (/^\d+[a-z]$/.test(clean) && item.num.toLowerCase().replace("-", "") === clean) return true;
+    return false;
+  });
+}
+
+function applyFilters() {
+  const query = normalize(search.value.trim());
+  const unique = new Set();
+  for (const s of sections) {
+    let visible = 0;
+    for (const row of s.rows) {
+      const show = matches(row.item, query);
+      row.li.hidden = !show;
+      if (show) {
+        visible++;
+        unique.add(row.item.key);
+      }
+    }
+    s.section.hidden = visible === 0;
+    s.tab.hidden = visible === 0;
+  }
+  const filtering = Boolean(query || filters.spicy || filters.veg);
+  $("status").textContent = filtering
+    ? unique.size + (unique.size === 1 ? " matching item" : " matching items")
+    : items.size + " items";
+  $("reset").hidden = !filtering;
+  $("empty").hidden = unique.size !== 0;
+  activeIndex = -1;
+  endNavigation();
+  updateActive();
+}
+
+function resetFilters() {
+  search.value = "";
+  filters.spicy = filters.veg = false;
+  $("spicy").setAttribute("aria-pressed", "false");
+  $("veg").setAttribute("aria-pressed", "false");
+  applyFilters();
+  search.focus();
+}
+
+for (const filter of ["spicy", "veg"]) {
+  $(filter).addEventListener("click", () => {
+    filters[filter] = !filters[filter];
+    $(filter).setAttribute("aria-pressed", String(filters[filter]));
+    applyFilters();
+  });
+}
+search.addEventListener("input", applyFilters);
+search.addEventListener("keydown", event => {
+  if (event.key === "Enter") search.blur();
+});
+$("reset").addEventListener("click", resetFilters);
+$("empty-reset").addEventListener("click", resetFilters);
+
+let activeIndex = -1;
+let navigating = false;
+let navigationTimer;
+let frame = 0;
+const nav = $("categories");
+const tabs = $("tabs");
+
+function setActive(index) {
+  if (index === activeIndex) return;
+  activeIndex = index;
+  sections.forEach((s, i) => {
+    if (i === index) s.tab.setAttribute("aria-current", "true");
+    else s.tab.removeAttribute("aria-current");
+  });
+  if (index < 0) return;
+  const tab = sections[index].tab;
+  const outer = tabs.getBoundingClientRect();
+  const inner = tab.getBoundingClientRect();
+  if (inner.left < outer.left + 12 || inner.right > outer.right - 12) {
+    tabs.scrollLeft += inner.left - outer.left - (outer.width - inner.width) / 2;
+  }
+}
+
+function endNavigation() {
+  navigating = false;
+  clearTimeout(navigationTimer);
+}
+
+function scrollToSection(index) {
+  const s = sections[index];
+  navigating = true;
+  setActive(index);
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const top = window.scrollY + s.section.getBoundingClientRect().top - nav.getBoundingClientRect().height;
+  window.scrollTo({ top: Math.max(0, top), behavior: reduced ? "instant" : "smooth" });
+  clearTimeout(navigationTimer);
+  navigationTimer = setTimeout(() => {
+    navigating = false;
+    updateActive();
+  }, reduced ? 50 : 1200);
+}
+
+function updateActive() {
+  if (navigating) return;
+  const visible = sections.map((s, i) => ({ s, i })).filter(({ s }) => !s.section.hidden);
+  if (!visible.length) {
+    setActive(-1);
+    return;
+  }
+  const threshold = nav.getBoundingClientRect().bottom + 16;
+  let current = visible[0].i;
+  for (const { s, i } of visible) {
+    if (s.section.getBoundingClientRect().top <= threshold) current = i;
+    else break;
+  }
+  if (window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 3) {
+    current = visible[visible.length - 1].i;
+  }
+  setActive(current);
+}
+
+window.addEventListener("scroll", () => {
+  if (navigating) {
+    clearTimeout(navigationTimer);
+    navigationTimer = setTimeout(() => {
+      navigating = false;
+      updateActive();
+    }, 160);
+  }
+  if (!frame) frame = requestAnimationFrame(() => {
+    frame = 0;
+    updateActive();
+  });
+}, { passive: true });
+
+for (const event of ["wheel", "touchstart"]) {
+  window.addEventListener(event, () => {
+    if (navigating) {
+      endNavigation();
+      updateActive();
+    }
+  }, { passive: true });
+}
+
+function measureNav() {
+  document.documentElement.style.setProperty("--sticky", nav.getBoundingClientRect().height + "px");
+}
+
+const sheet = $("order-sheet");
+
+function changeQuantity(key, delta, button) {
+  const next = Math.min(99, Math.max(0, quantity(key) + delta));
+  if (next) order[key] = next;
+  else delete order[key];
+  saveOrder();
+  renderOrder(sheet.contains(button) ? { key, action: button.dataset.action } : null);
+  const item = items.get(key);
+  $("order-announcement").textContent = item.name + ": " + next + " in order.";
+  if (!sheet.contains(button) && button.disabled) {
+    const other = button.dataset.action === "minus" ? ".plus" : ".minus";
+    button.parentElement.querySelector(other).focus({ preventScroll: true });
+  }
+}
+
+function renderOrder(focusInfo) {
+  let count = 0;
+  let total = 0;
+  let market = false;
+  const selected = [];
+  for (const key of Object.keys(order)) {
+    const item = items.get(key);
+    const qty = order[key];
+    count += qty;
+    if (item.price === "MK") market = true;
+    else total += cents(item) * qty;
+    selected.push(item);
+  }
+  for (const [key, entries] of views) {
+    for (const view of entries) {
+      updateStepper(view.stepper, key);
+      view.li.classList.toggle("selected", quantity(key) > 0);
+    }
+  }
+  $("order-count").textContent = String(count);
+  $("count-label").textContent = count + (count === 1 ? " item" : " items");
+  $("bar-total").textContent = money(total);
+  $("bar-note").textContent = market ? "+ market-price items · before tax" : "Subtotal before tax";
+  $("sheet-total").textContent = money(total);
+  $("sheet-market").hidden = !market;
+  $("clear-order").disabled = count === 0;
+  $("order-empty").hidden = count !== 0;
+
+  // Maintain visual position of the order list while changing quantities.
+  const list = $("order-list");
+  const previousScroll = list.scrollTop;
+  list.replaceChildren();
+  selected.forEach((item, index) => {
+    const li = el("li", "order-item");
+    li.dataset.key = item.key;
+    const details = el("div");
+    details.append(el("h3", "", itemLabel(item)), el("span", "order-category", item.category));
+    const price = el("div", "order-price");
+    if (item.price === "MK") price.append(priceNode(item));
+    else if (quantity(item.key) > 1) {
+      price.append(el("span", "price", money(cents(item) * quantity(item.key))), document.createTextNode(" · " + money(cents(item)) + " each"));
+    } else price.append(priceNode(item));
+    details.append(price);
+    li.append(details, makeStepper(item));
+    list.append(li);
+  });
+  list.scrollTop = previousScroll;
+
+  if (focusInfo && sheet.open) {
+    const row = [...list.children].find(li => li.dataset.key === focusInfo.key);
+    let target = row && row.querySelector('[data-action="' + focusInfo.action + '"]');
+    if (!target || target.disabled) {
+      target = row
+        ? row.querySelector("button:not(:disabled)")
+        : (list.querySelector("button:not(:disabled)") || $("close-order"));
+    }
+    target.focus({ preventScroll: true });
+  }
+}
+
+function openOrder() {
+  renderOrder();
+  sheet.showModal();
+  document.body.classList.add("locked");
+  $("close-order").focus({ preventScroll: true });
+}
+$("order-button").addEventListener("click", openOrder);
+$("close-order").addEventListener("click", () => sheet.close());
+$("done-order").addEventListener("click", () => sheet.close());
+sheet.addEventListener("close", () => {
+  document.body.classList.remove("locked");
+  $("order-button").focus({ preventScroll: true });
+});
+sheet.addEventListener("click", event => {
+  if (event.target !== sheet) return;
+  const box = sheet.getBoundingClientRect();
+  if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) {
+    sheet.close();
+  }
+});
+$("clear-order").addEventListener("click", () => {
+  order = {};
+  saveOrder();
+  renderOrder();
+  $("order-announcement").textContent = "Order cleared.";
+  $("close-order").focus({ preventScroll: true });
+});
+window.addEventListener("storage", event => {
+  if (event.key === STORAGE_KEY || event.key === null) {
+    const hadFocus = sheet.contains(document.activeElement);
+    order = readOrder();
+    renderOrder();
+    if (hadFocus && !sheet.contains(document.activeElement)) $("close-order").focus({ preventScroll: true });
+  }
+});
+window.addEventListener("resize", () => {
+  measureNav();
+  updateActive();
+});
+
+measureNav();
+renderOrder();
+applyFilters();
+</script>
+</body>
+</html>
